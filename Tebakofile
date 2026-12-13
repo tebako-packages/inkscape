@@ -237,7 +237,7 @@ image:
 # SHA256SUMS at fetch time (the same trust-anchor role as upstream.sha256).
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.102"         # v2.8.21's imager writes limnifs metadata
+  release: "v2.8.103"         # v2.8.21's imager writes limnifs metadata
                              # inlined up to the 64 MiB product ceiling
                              # (this payload's blob is ≈1.5 MiB — older
                              # tools externalize past 1 MiB and the
@@ -253,20 +253,20 @@ tools:
                              # would fail closed on its own signed publish.
   sha256:
     tebako:
-      macos-arm64: "24c423a2a776ff11a594826b13cd732f18f6feeeb79bb90faf638c5579f61071"
-      linux-gnu-x86_64: "50ecd53c48a467db69910b577fc62e2b16d391591162fbd366479fadefc31b9f"
-      linux-gnu-arm64:  "05db56d4e883a64e77023bc632d2ac644fd307c7b681200372aaeaf323067be4"
-      windows-ucrt64: "c8e7efc58bf4abf29d933e82c0b99c7ea9e40df812001d640e79b79ac4a1afd3"
+      macos-arm64: "0afed32026fcd1ae88087e1b95eb4d9aac4b781e18226818cf018520ec62ee6f"
+      linux-gnu-x86_64: "ee5c6cc2d0c3c0d43a73b51e46b16d40c377aa0a20a995d68142b37982daf2ce"
+      linux-gnu-arm64:  "7d8af9660948c8bc442f0480ba2c07e9be43becc506f6a34ddd7769455271fae"
+      windows-ucrt64: "81011492bcf8a7bfa1789cc785f7791facf956767c9abca3164a58174dd3e90d"
     tebako-shim:
-      macos-arm64: "f05bf5a7ed51b273f286983cd635ea5a37a875b654abdd33b686f00662b3d05e"
-      linux-gnu-x86_64: "f742de607a0e1315e5eb3e11bcd2c493c08921d6ad716e18e5b3937329b89d8a"
-      linux-gnu-arm64:  "b81c35848f3f5fcc36b23c834df15a055d8f87f89edc2f9595a77ffa4552b4d5"
-      windows-ucrt64: "af89e310ce6a4373183a6b2a7d4ad4727ed0f37e19c7bda1afde1975d259d6e2"
+      macos-arm64: "ed336d19c01417721f3911aa1ac157c548d2bc8f4283ec5c467d98a8ba32ed1d"
+      linux-gnu-x86_64: "fd09a2766332c2dad10921257b2d69425e9fb408324c06bb7a17f7c92711e470"
+      linux-gnu-arm64:  "6278cddee0bef0fd9675b16d3edbd3a76829352e4c3ee6832598c1bfe99d35e4"
+      windows-ucrt64: "363722b69c93d48e92eee5cea577b202087a44049592a870bdafa37e9d1667e0"
     tfs:
-      macos-arm64: "c013a9c3fa7516fa171f355cc25c60c0da91344f751814a3b5f4af1f662bce44"
-      linux-gnu-x86_64: "81c47c59afaab634b86eb57fa15d0f521a071b9eb36f33a92f8464e8f7cbad69"
-      linux-gnu-arm64:  "7b06c20da758a25e23186431ee82d01eafb577db51f916b9abbf0409ca1abbf0"
-      windows-ucrt64: "e321f5425d224d2254c5e08aa1a0f35a7d5e4176a5a383a3327a9a127ae2f908"
+      macos-arm64: "c88242ca6e7081f3f3130b45cfccea802eca4b0a41a361927e5c7980df6a25bd"
+      linux-gnu-x86_64: "ff7935c5d78ce9f559bd92542a7f0bf0c34ce4f0e8865ce570522dc8d1b83774"
+      linux-gnu-arm64:  "00dc889c6777a1e7f28ed5406396bae460756c9476adc098bf586d6abe02f81c"
+      windows-ucrt64: "0b096a39e9a7202a6e93013723ad70e9da3ac236b7f0ffa1c3127a99f672037c"
 
 # Signing (spec 09 §9 — opt-in per feedstock): on tag pushes the publish
 # step signs every payload image (plus SHA256SUMS and the registry itself)
