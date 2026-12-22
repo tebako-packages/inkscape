@@ -58,4 +58,11 @@ if ! db_has_all; then
   pacman -Syy --noconfirm --noprogressbar
   db_has_all || { echo "tools/pacman_install: still unresolvable after -Syy — second forensics pass" >&2; forensics; }
 fi
-pacman -S --needed --noconfirm --noprogressbar "${pkgs[@]}"
+# -Syu (not -Sy + -S): the runner's preinstalled ucrt64 toolchain snaps
+# to the live mirror between setup-msys2 and this step — gcc-libs was
+# split into libgcc + cc-libs upstream (2026-12-20: "mingw-w64-ucrt-
+# x86_64-libgcc-16.2.0-7 and mingw-w64-ucrt-x86_64-gcc-libs-16.1.0-5
+# are in conflict" aborted the transaction before gtkmm3 could install).
+# A full upgrade in the same transaction resolves the split like any
+# user's `pacman -Syu`.
+pacman -Syu --needed --noconfirm --noprogressbar "${pkgs[@]}"
