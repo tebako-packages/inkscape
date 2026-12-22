@@ -88,6 +88,13 @@ jobs:
         with:
           msystem: ucrt64
           path-type: minimal
+          # Core + toolchain self-update BEFORE installing: the runner's
+          # preinstalled msys2 drifts behind the live mirror, and a later
+          # plain -S transaction hit the gcc-libs split (libgcc 16.2 /
+          # cc-libs vs preinstalled gcc-libs 16.1, run 50575415710). The
+          # action performs the core upgrade safely (a -Syu from inside a
+          # step kills its own shell when msys2-runtime/pacman replace).
+          update: true
           # THE windows toolchain (the same ucrt64 gcc family the ruby
           # runtime factory and the vcpkg baseline use — never choco gcc)
           # + the build tools the closed PATH exposes. binutils' unprefixed
