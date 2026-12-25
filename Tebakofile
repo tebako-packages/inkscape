@@ -268,6 +268,27 @@ tools:
       linux-gnu-arm64:  "b17c7874d07f480f9d9fbddf8d3ba3f218323a66e2d94520c533c7494be20a39"
       windows-ucrt64: "352d6c02ccaef1af0c18cd5c4fc438c4d6696e95b82ee1960549f7c823db462e"
 
+# The SBOM lane (replicating the metanorma#168 feedstock template;
+# tebako#1124's standing rules). Every leg emits
+# inkscape-<version>-<triplet>.cdx.json (CycloneDX 1.6, complete mode:
+# purl + sha256) from the leg's hashed source closure (the upstream
+# tarball, the vcpkg port ABI hashes, the apt/brew/pacman package
+# install-record digests — tools/build records it, tools/stage feeds it
+# to the pinned tebako CLI's sbom verb, tebako#1120, --ecosystem
+# generic); the publish job attaches + signs it and runs the osv-scanner
+# parse smoke (report-only). The smoke's tool pin lives HERE with the
+# same discipline as the tools block (digest pinned, and cross-checked
+# against the release's own osv-scanner_SHA256SUMS at fetch time).
+sbom:
+  osv_scanner:
+    repo: "google/osv-scanner"
+    version: "2.7.1"
+    sha256:
+      macos-arm64: "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3"
+      macos-x86_64: "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b"
+      linux-gnu-x86_64: "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+      linux-gnu-arm64: "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81"
+
 # Signing (spec 09 §9 — opt-in per feedstock): on tag pushes the publish
 # step signs every payload image (plus SHA256SUMS and the registry itself)
 # with the CI signing subkey of the tamatebako root, supplied as the org

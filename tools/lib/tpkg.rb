@@ -183,6 +183,116 @@ module Tpkg
     { "tfs" => bin }
   end
 
+  # Locate or obtain the tebako CLI — the sbom verb's probe/generation
+  # binary (the SBOM lane) — from the SAME pinned release as the tfs CLI
+  # (recipe tools.sha256.tebako.<infix>). $TEBAKO_CLI (a path, or a bare
+  # name resolved on PATH) wins, the tfs helper's convention.
+  def ensure_tebako_cli(recipe, platform: nil)
+    if (want = ENV["TEBAKO_CLI"]) && !want.empty?
+      names = File.extname(want).empty? ? [want, "#{want}.exe"] : [want]
+      resolved = if File.executable?(want) && !File.directory?(want)
+                   want
+                 else
+                   ENV["PATH"].split(/[#{Regexp.escape(File::PATH_SEPARATOR)};]/).uniq
+                     .flat_map { |d| names.map { |n| File.join(d, n) } }
+                     .find { |p| File.executable?(p) && !File.directory?(p) }
+                 end
+      die("$TEBAKO_CLI=#{want} not found or not executable") unless resolved
+      log("using $TEBAKO_CLI=#{resolved}")
+      return resolved
+    end
+
+    spec = recipe.fetch("tools")
+    infix = { "aarch64-macos" => "macos-arm64", "x86_64-macos" => "macos-x86_64",
+              "x86_64-linux-gnu" => "linux-gnu-x86_64", "aarch64-linux-gnu" => "linux-gnu-arm64",
+              "x86_64-windows-ucrt" => "windows-ucrt64" }[platform]
+    die("no tebako CLI asset infix for platform #{platform.inspect}") unless infix
+    exe = platform.end_with?("-windows-ucrt") ? ".exe" : ""
+    asset = "tebako-#{spec['release'].sub(/\Av/, '')}-#{infix}#{exe}"
+    want = spec.fetch("sha256").fetch("tebako").fetch(infix)
+    dir = File.join(cache_dir, "tools", "tebako-#{spec['release']}")
+    FileUtils.mkdir_p(dir)
+    base = "https://github.com/#{spec.fetch('repo')}/releases/download/#{spec['release']}"
+    sums = File.join(dir, "SHA256SUMS")
+    unless File.exist?(sums)
+      sh("curl", "-fsSL", "--retry", "3", "--no-progress-meter", "-o", sums, "#{base}/SHA256SUMS")
+    end
+    got = File.readlines(sums).map(&:split).to_h[asset]
+    die("pin mismatch for #{asset}: recipe=#{want} release=#{got || 'ABSENT'}") unless got == want
+    bin = fetch("#{base}/#{asset}", File.join(dir, asset), want)
+    FileUtils.chmod(0o755, bin)
+    bin
+  end
+
+  # The leg's hashed input closure — the SBOM lane's input of record
+  # (spec 15 §8's closure grammar: one `<artifact> <sha256>` row per
+  # input; the ecosystem is generic). The hashes are the inputs' own
+  # identities, from the leg's pinned inputs:
+  #   - the upstream tarball: the recipe's sha256;
+  #   - each vcpkg port: vcpkg's installed/status `Abi` field (the
+  #     sha256 of the port's build inputs) for this leg's triplet;
+  #   - each system/brew/pacman package: the sha256 of its install
+  #     record (the dpkg file list, the Homebrew INSTALL_RECEIPT.json,
+  #     the pacman desc record).
+  def source_closure(recipe, platform:, vcpkg:, triplet:, ucrt64: nil)
+    rows = []
+    rows << "#{recipe['name']}-#{recipe.dig('upstream', 'version')} #{recipe.dig('upstream', 'sha256')}"
+
+    status = File.join(vcpkg, "installed", "vcpkg", "status")
+    die("vcpkg status missing at #{status} — cannot record the source closure") unless File.file?(status)
+    File.read(status).split(/\n\s*\n/).each do |block|
+      f = {}
+      block.each_line do |line|
+        k, v = line.chomp.split(":", 2)
+        f[k.strip] = v.strip if k && v
+      end
+      next unless f["Status"].to_s == "install ok installed" && f["Architecture"] == triplet
+      abi = f["Abi"].to_s
+      next unless abi.match?(/\A[0-9a-f]{64}\z/)
+      rows << "#{f['Package']}-#{f['Version']} #{abi}"
+    end
+
+    apt_pkgs = recipe.dig("build", "system_packages") || []
+    if platform.include?("linux") && !apt_pkgs.empty?
+      apt_pkgs.each do |pkg|
+        ver, ok = capture("dpkg-query", "-W", "-f=${Version}", pkg)
+        next unless ok && !ver.strip.empty?
+        list, lok = capture("sh", "-c", "dpkg-query -L #{Shellwords.escape(pkg)} | sort")
+        next unless lok
+        rows << "#{pkg}-#{ver.strip} #{Digest::SHA256.hexdigest(list)}"
+      end
+    end
+
+    brew_pkgs = recipe.dig("build", "brew_packages") || []
+    if platform.include?("macos") && !brew_pkgs.empty?
+      cellar, = capture("brew", "--cellar")
+      brew_pkgs.each do |formula|
+        out, ok = capture("brew", "list", "--versions", formula)
+        next unless ok && !out.strip.empty?
+        ver = out.strip.split.last
+        receipt = File.join(cellar.strip, formula, ver, "INSTALL_RECEIPT.json")
+        digest = File.exist?(receipt) ? sha256(receipt) : Digest::SHA256.hexdigest(out.strip)
+        rows << "#{formula}-#{ver} #{digest}"
+      end
+    end
+
+    pacman_pkgs = recipe.dig("build", "pacman_packages") || []
+    if platform.include?("windows-ucrt") && !pacman_pkgs.empty?
+      die("windows closure needs $UCRT64 (the msys2 root's ucrt64 dir)") unless ucrt64
+      db = File.join(File.dirname(ucrt64), "var", "lib", "pacman", "local")
+      pacman_pkgs.each do |pkg|
+        dir = Dir.glob(File.join(db, "#{pkg}-*")).select { |d| File.directory?(d) }.sort.last
+        die("pacman local record missing for #{pkg} under #{db}") unless dir
+        ver = File.basename(dir).delete_prefix("#{pkg}-")
+        desc = File.join(dir, "desc")
+        die("pacman desc record missing at #{desc}") unless File.file?(desc)
+        rows << "#{pkg}-#{ver} #{sha256(desc)}"
+      end
+    end
+
+    rows.uniq
+  end
+
   # vcpkg checkout used for the inkscape deps.
   # Kept simple: one vcpkg checkout per recipe.
   def vcpkg_root_for(recipe)

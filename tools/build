@@ -335,6 +335,17 @@ if macos
   FileUtils.rm_rf([File.join(root, ".config"), File.join(root, ".cache")])
 end
 
+# --- 7. the source closure record (the SBOM lane's input of record) -----
+# A hashed closure per leg, from the leg's pinned inputs: the upstream
+# tarball, the vcpkg port ABI hashes, the apt/brew/pacman package
+# install-record digests. tools/stage feeds this file to the pinned
+# tebako CLI's sbom verb (--ecosystem generic, complete mode).
+closure_rows = Tpkg.source_closure(recipe, platform: platform, vcpkg: vcpkg,
+                                   triplet: triplet, ucrt64: ucrt64)
+closure_path = File.join(out, "closure-#{version}-#{platform}.txt")
+File.write(closure_path, closure_rows.join("\n") + "\n")
+Tpkg.log("source closure: #{closure_path} (#{closure_rows.size} rows)")
+
 File.write(File.join(out, "build-meta.json"), JSON.pretty_generate({
   "name" => recipe["name"], "version" => version, "platform" => platform,
   "vcpkg_triplet" => triplet, "closure_libs" => closure_count,
