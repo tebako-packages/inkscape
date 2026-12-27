@@ -144,7 +144,9 @@ jobs:
           mkdir -p .packager
           base="https://github.com/tamatebako/tebako/releases/download/$TEBAKO_RELEASE"
           curl -sSfL --retry 3 -o ".packager/${TFS_ASSET}" "$base/${TFS_ASSET}"
-          curl -sSfL --retry 3 -o .packager/SHA256SUMS "$base/SHA256SUMS"
+          # The release's write-once <asset>.sha256 sidecar is the trust anchor
+          # (the aggregate SHA256SUMS monolith is retired, tebako#1323).
+          curl -sSfL --retry 3 -o .packager/SHA256SUMS "$base/${TFS_ASSET}.sha256"
           echo "${TFS_SHA256}  .packager/${TFS_ASSET}" | { sha256sum -c - 2>/dev/null || shasum -a 256 -c -; }
           # The pin must agree with the release's own sums (both anchored).
           got=$(awk -v a="$TFS_ASSET" '$2 == a {print $1}' .packager/SHA256SUMS)
@@ -228,7 +230,7 @@ jobs:
       # from-source build, no literals in this workflow. tebako publish
       # also needs the dispatcher (it refuses to register shims pointing
       # at nothing, exit 74) — fetch both, both pinned, both cross-checked
-      # against the release's SHA256SUMS.
+      # against the release's per-asset .sha256 sidecars.
       - name: Read the toolchain pins (Tebakofile is the SSOT)
         run: ruby tools/pins.rb macos-arm64 --env >> "$GITHUB_ENV"
       - name: Fetch the publisher (pinned by Tebakofile, sha256-verified)
@@ -239,7 +241,12 @@ jobs:
           base="https://github.com/tamatebako/tebako/releases/download/$TEBAKO_RELEASE"
           curl -sL --fail -o .packager/tebako "$base/$TEBAKO_ASSET"
           curl -sL --fail -o .packager/tebako-shim "$base/$SHIM_ASSET"
-          curl -sL --fail -o SHA256SUMS "$base/SHA256SUMS"
+          # The release's write-once per-asset .sha256 sidecars are the trust
+          # anchors (the aggregate SHA256SUMS monolith is retired, tebako#1323).
+          : > SHA256SUMS
+          for sidecar_asset in "$TEBAKO_ASSET" "$SHIM_ASSET"; do
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$base/$sidecar_asset.sha256" >> SHA256SUMS
+          done
           echo "$TEBAKO_SHA256  .packager/tebako" | shasum -a 256 -c -
           echo "$SHIM_SHA256  .packager/tebako-shim" | shasum -a 256 -c -
           for pair in "$TEBAKO_ASSET:$TEBAKO_SHA256" "$SHIM_ASSET:$SHIM_SHA256"; do
