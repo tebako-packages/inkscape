@@ -172,9 +172,11 @@ module Tpkg
     dir = File.join(cache_dir, "tools", "tebako-#{spec['release']}")
     FileUtils.mkdir_p(dir)
     base = "https://github.com/#{spec.fetch('repo')}/releases/download/#{spec['release']}"
-    sums = File.join(dir, "SHA256SUMS")
+    # The release's write-once per-asset .sha256 sidecar is the trust
+    # anchor (the aggregate SHA256SUMS monolith is retired, tebako#1323).
+    sums = File.join(dir, "#{asset}.sha256")
     unless File.exist?(sums)
-      sh("curl", "-fsSL", "--retry", "3", "--no-progress-meter", "-o", sums, "#{base}/SHA256SUMS")
+      sh("curl", "-fsSL", "--retry", "3", "--no-progress-meter", "-o", sums, "#{base}/#{asset}.sha256")
     end
     got = File.readlines(sums).to_h { |line| line.split.reverse }[asset]
     die("pin mismatch for #{asset}: recipe=#{want} release=#{got || 'ABSENT'}") unless got == want
@@ -213,9 +215,11 @@ module Tpkg
     dir = File.join(cache_dir, "tools", "tebako-#{spec['release']}")
     FileUtils.mkdir_p(dir)
     base = "https://github.com/#{spec.fetch('repo')}/releases/download/#{spec['release']}"
-    sums = File.join(dir, "SHA256SUMS")
+    # The release's write-once per-asset .sha256 sidecar is the trust
+    # anchor (the aggregate SHA256SUMS monolith is retired, tebako#1323).
+    sums = File.join(dir, "#{asset}.sha256")
     unless File.exist?(sums)
-      sh("curl", "-fsSL", "--retry", "3", "--no-progress-meter", "-o", sums, "#{base}/SHA256SUMS")
+      sh("curl", "-fsSL", "--retry", "3", "--no-progress-meter", "-o", sums, "#{base}/#{asset}.sha256")
     end
     got = File.readlines(sums).to_h { |line| line.split.reverse }[asset]
     die("pin mismatch for #{asset}: recipe=#{want} release=#{got || 'ABSENT'}") unless got == want
