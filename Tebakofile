@@ -237,7 +237,7 @@ image:
 # SHA256SUMS at fetch time (the same trust-anchor role as upstream.sha256).
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.111"         # v2.8.21's imager writes limnifs metadata
+  release: "v2.8.112"         # v2.8.21's imager writes limnifs metadata
                              # inlined up to the 64 MiB product ceiling
                              # (this payload's blob is ≈1.5 MiB — older
                              # tools externalize past 1 MiB and the
@@ -253,20 +253,20 @@ tools:
                              # would fail closed on its own signed publish.
   sha256:
     tebako:
-      macos-arm64: "1b647cd85ce9908cb6cf53016993e6e0ce14b63235fb397277faf5871a5094cf"
-      linux-gnu-x86_64: "5d63d387a102aedb211fd14c51b72003016d3dd46583cf3104b28c5e40adceb9"
-      linux-gnu-arm64:  "79759f91e28848a313c69cbc73b22bc872ec05b5bff7e557e4a58f5ba14578ed"
-      windows-ucrt64: "4921f8b31f3d142cda6a5c9b5174403e1e56fb8e34bb795786beb1dec27de2d8"
+      macos-arm64: "309aec716ed1bc37396c98f3e85a179512dca9f2d3ed19454b1973b1af3cd493"
+      linux-gnu-x86_64: "e7c1edd53f2d635184f250abe27bc62d3a29a9acb923cd60a23c4d6850d0f6e0"
+      linux-gnu-arm64:  "8bc32f93e4a1ab0f6ac8e2b22851852eae40b61eff623b6d05f758399f60e1a9"
+      windows-ucrt64: "b90f51de952f6aa33457bbc0309bb49922472e64861106010a95c8785f7d04c8"
     tebako-shim:
-      macos-arm64: "b1b1c15a2e7cbee67939fadd861de9f8a31aaa09871ddf0712dcbd8d8862f87a"
-      linux-gnu-x86_64: "12ba4abb3d418d770767c583f05aa5994e120db3327464393ca4933b56772948"
-      linux-gnu-arm64:  "9ec740f37fcee7c2015e30235eccc55b6c9b13cebc00926437f71b1a2ad86fc3"
-      windows-ucrt64: "ebcbc47447d91ed4a8a86a1f9aee0d6266fa1a2d89c8b040fc640fbc128f4fa0"
+      macos-arm64: "30503f82dae6d41dbb0d2b93c004c22e5fe16a0f4866a9e541537ff1980d8be1"
+      linux-gnu-x86_64: "a207a0148be7751261b4d7de7ac03a1c8fc85d85813fb2e0e88c4c3236fbdc48"
+      linux-gnu-arm64:  "1cae74836b4cade3eb221f90e707000f38f035ab0cc0afe38604287da49aae70"
+      windows-ucrt64: "901c00d3c96fe76330f47af4dc1379064143aaa9ab8bdf7b0947f06459bcbe7e"
     tfs:
-      macos-arm64: "1312577a0b270dd1b2dc5359c0a7d1a2303b6a04ea50bc09d0696f08b21b6199"
-      linux-gnu-x86_64: "b9b7e11597eb81cd68308c07480f364e7e300fe591d681183672b3c18cb3a7ec"
-      linux-gnu-arm64:  "10deacef1a5debd1ce9ba9b177b5b3cb60e7c17e684e786631a951b031546083"
-      windows-ucrt64: "54ccacf1a82f4858945b049feca7e57badaf9489edbb492480cbc8245f0f042e"
+      macos-arm64: "a2f50ac9164679c66865cadd34dd7daea5f6d41183ca12445a1ac2faefe012e6"
+      linux-gnu-x86_64: "a886cb36368d32a7f76184d859cbcd38dc3f4cf0c61554980821fa99663e1d5c"
+      linux-gnu-arm64:  "306692abebbf79dc25bff1ea1c8706ad1e0364a09f7e9c533b0ea19d9e93ae5b"
+      windows-ucrt64: "f39414eb6f7f426aadc490787d00bea9994c798b3aeb46b62565553b57e9d0d4"
 
 # The SBOM lane (replicating the metanorma#168 feedstock template;
 # tebako#1124's standing rules). Every leg emits
